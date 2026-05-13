@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Hotel Feedback System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        :root {
+            --bg-color: #FAFAFA;
+            --card-bg: #FFFFFF;
+            --text-main: #000000;
+            --text-muted: #666666;
+            --border-color: #000000;
+            --star-empty: #E0E0E0;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            border: 3px solid var(--border-color);
+            padding: 50px 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 12px 12px 0px var(--border-color);
+            position: relative;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: var(--star-empty);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: var(--text-main);
+            transition: var(--transition);
+        }
+
+        /* Language Switcher UI */
+        .top-utility {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .lang-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lang-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+            display: inline-block;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        p.desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: var(--text-main);
+            color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: var(--card-bg);
+            color: var(--text-main);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-main);
+            margin-top: 15px;
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: slideUp 0.4s ease forwards; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stars-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px 0;
+            direction: rtl;
+        }
+
+        .star-item {
+            font-size: 42px;
+            cursor: pointer;
+            color: var(--star-empty);
+        }
+
+        .star-item:hover, .star-item:hover ~ .star-item,
+        .star-item.active, .star-item.active ~ .star-item {
+            color: var(--text-main);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            border: 2px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tag.selected {
+            background: var(--text-main);
+            color: var(--card-bg);
+        }
+
+        /* Coupon UI Feature */
+        .coupon-box {
+            border: 2px dashed #000;
+            padding: 20px;
+            margin-top: 25px;
+            background: #f9f9f9;
+            text-align: center;
+        }
+
+        .coupon-code {
+            font-family: monospace;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .agency-footer {
+            margin-top: 40px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-align: center;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="progress-bar-container"><div class="progress-fill" id="progressBar"></div></div>
+
+        <div class="top-utility">
+            <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">HINDI</button>
+        </div>
+
+        <div class="header">
+            <div class="brand-logo">OXYGEN LUXE</div>
+            <div class="brand-sub" id="brandSub">Luxury Living Experience</div>
+        </div>
+
+        <div class="step active" id="step1">
+            <h2 id="s1Heading">Welcome, Guest</h2>
+            <p class="desc" id="s1Desc">Please enter your details to help us personalize your feedback session.</p>
+            
+            <div class="input-group">
+                <label id="lblRoom">Room / Suite Number</label>
+                <input type="text" id="roomNum" placeholder="e.g. 402">
+            </div>
+            <div class="input-group">
+                <label id="lblName">Your Name (Optional)</label>
+                <input type="text" id="guestName" placeholder="e.g. Rahul Sharma">
+            </div>
+            <button class="btn" id="btnCont" onclick="goToStep2()">Continue</button>
+        </div>
+
+        <div class="step" id="step2">
+            <h2 id="s2Heading">How was your overall experience?</h2>
+            <p class="desc" id="s2Desc">Your feedback strictly monitors our hospitality standards.</p>
+            <div class="stars-wrapper">
+                <span class="star-item" data-rating="5">★</span>
+                <span class="star-item" data-rating="4">★</span>
+                <span class="star-item" data-rating="3">★</span>
+                <span class="star-item" data-rating="2">★</span>
+                <span class="star-item" data-rating="1">★</span>
+            </div>
+            <p id="ratingStatus" style="font-weight:700; text-align:center; text-transform:uppercase;"></p>
+        </div>
+
+        <div class="step" id="step3Positive">
+            <h2>We are thrilled! 🖤</h2>
+            <p class="desc">Please share your experience on global platforms to help us grow.</p>
+            <a href="https://google.com" target="_blank" class="btn" onclick="showFinalStep()">Review us on Google</a>
+            <button class="btn btn-secondary" onclick="showFinalStep()">Skip & Get Reward</button>
+        </div>
+
+        <div class="step" id="step3Negative">
+            <h2>We Apologize Sincerely.</h2>
+            <p class="desc">Please select what fell short so we can fix it immediately.</p>
+            <div class="tags-container">
+                <div class="tag" onclick="this.classList.toggle('selected')">Cleanliness</div>
+                <div class="tag" onclick="this.classList.toggle('selected')">Food Quality</div>
+                <div class="tag" onclick="this.classList.toggle('selected')">Staff Behaviour</div>
+                <div class="tag" onclick="this.classList.toggle('selected')">WiFi / Amenities</div>
+            </div>
+            <textarea id="negText" placeholder="Any specific details..."></textarea>
+            <button class="btn" onclick="showFinalStep()">Submit Securely to GM</button>
+        </div>
+
+        <div class="step" id="stepFinal">
+            <h2>Thank You For Your Time!</h2>
+            <p class="desc">As a token of appreciation, here is a special gift for your next visit:</p>
+            
+            <div class="coupon-box">
+                <span style="font-size: 12px; text-transform: uppercase; font-weight:700;">Flat 15% Restaurant Discount</span>
+                <span class="coupon-code">OXYLUXE15</span>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="resetWorkflow()">Close</button>
+        </div>
+
+        <div class="agency-footer">Powered by Your Agency</div>
+    </div>
+
+    <script>
+        let currentLang = "EN";
+        
+        // Dictionary for Language switching feature
+        const content = {
+            EN: {
+                sub: "Luxury Living Experience", s1H: "Welcome, Guest", s1D: "Please enter your details to help us personalize your feedback session.",
+                lblR: "Room / Suite Number", lblN: "Your Name (Optional)", btnC: "Continue", toggle: "HINDI"
+            },
+            HI: {
+                sub: "लक्ज़री रहने का अनुभव", s1H: "आपका स्वागत है", s1D: "कृपया अपनी प्रतिक्रिया सत्र को व्यक्तिगत बनाने के लिए विवरण दर्ज करें।",
+                lblR: "कमरा / सुइट नंबर", lblN: "आपका नाम (वैकल्पिक)", btnC: "आगे बढ़ें", toggle: "ENGLISH"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === "EN" ? "HI" : "EN";
+            document.getElementById('langToggle').innerText = content[currentLang].toggle;
+            document.getElementById('brandSub').innerText = content[currentLang].sub;
+            document.getElementById('s1Heading').innerText = content[currentLang].s1H;
+            document.getElementById('s1Desc').innerText = content[currentLang].s1D;
+            document.getElementById('lblRoom').innerText = content[currentLang].lblR;
+            document.getElementById('lblName').innerText = content[currentLang].lblN;
+            document.getElementById('btnCont').innerText = content[currentLang].btnC;
+        }
+
+        function goToStep2() {
+            if(!document.getElementById('roomNum').value.trim()) { alert("Please enter Room Number"); return; }
+            switchStep('step1', 'step2', '50%');
+        }
+
+        const stars = document.querySelectorAll('.star-item');
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const r = parseInt(star.getAttribute('data-rating'));
+                stars.forEach(s => s.classList.remove('active'));
+                star.classList.add('active');
+                
+                setTimeout(() => {
+                    switchStep('step2', r >= 4 ? 'step3Positive' : 'step3Negative', '75%');
+                }, 500);
+            });
+        });
+
+        function showFinalStep() {
+            // यहाँ Backend API (जैसे Node.js/PHP/Firebase) पर डेटा सहेजने का लॉजिक आ सकता है
+            switchStep('step3Positive', 'stepFinal', '100%');
+            switchStep('step3Negative', 'stepFinal', '100%');
+        }
+
+        function switchStep(curr, next, prog) {
+            const cEl = document.getElementById(curr);
+            const nEl = document.getElementById(next);
+            if(cEl) cEl.classList.remove('active');
+            if(nEl) nEl.classList.add('active');
+            document.getElementById('progressBar').style.width = prog;
+        }
+
+        function resetWorkflow() {
+            document.getElementById('roomNum').value = "";
+            document.getElementById('guestName').value = "";
+            if(document.getElementById('negText')) document.getElementById('negText').value = "";
+            stars.forEach(s => s.classList.remove('active'));
+            switchStep('stepFinal', 'step1', '25%');
+        }
+    </script>
+</body>
+</html>
